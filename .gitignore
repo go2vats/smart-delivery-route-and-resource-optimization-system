@@ -1,0 +1,9 @@
+build/
+target/
+web/node_modules/
+web/.env.local
+*.class
+.DS_Store
+.idea/
+.vscode/
+SupportiveDocx/

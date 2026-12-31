@@ -1,0 +1,10 @@
+flowchart TD
+  A[Read source CSV exports] --> B{Headers and required fields present?}
+  B -->|No| C[Structured validation error]
+  B -->|Yes| D{IDs unique?}
+  D -->|No| C
+  D -->|Yes| E{Weights and capacities positive?}
+  E -->|No| C
+  E -->|Yes| F{Zones exist in matrix?}
+  F -->|No| C
+  F -->|Yes| G[Create in-memory Order, Vehicle and Matrix collections]

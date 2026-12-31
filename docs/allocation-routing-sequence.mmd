@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant UI
+  participant API
+  participant Validator
+  participant PQ as PriorityQueue
+  participant Alloc as AllocationService
+  participant Route as RouteOptimizer
+  participant KPI as KpiService
+  UI->>API: GET /api/optimize
+  API->>Validator: Validate loaded data
+  Validator-->>API: validation report
+  API->>PQ: Insert High, Medium, Low orders
+  loop each priority order
+    PQ->>Alloc: Poll order
+    Alloc->>Alloc: Check available, type, hub, capacity, matrix
+  end
+  Alloc-->>Route: assignments and unallocated reasons
+  Route-->>KPI: allocated-order baseline/optimized distance and cost
+  KPI-->>API: KPI summary
+  API-->>UI: JSON and dashboard data

@@ -1,0 +1,14 @@
+flowchart TB
+  Planner((Logistics Planner))
+  UC1[Open dashboard and request optimization]
+  UC2[Load bundled order, vehicle, and distance CSVs]
+  UC3[Validate required columns and input values]
+  UC4[Allocate by priority and same-hub preference, subject to vehicle type, availability, capacity, and route checks]
+  UC5[Build nearest-neighbour routes and return to each vehicle hub]
+  UC6[Calculate distance, cost, allocation, utilization, delay, and on-time KPIs]
+  UC7[View route plans, KPI estimates, warnings, and unallocated reasons]
+  Limitation[Max working minutes, delivery windows, and service times are not enforced]
+
+  Planner --> UC1
+  UC1 --> UC2 --> UC3 --> UC4 --> UC5 --> UC6 --> UC7
+  UC4 -. constraint limitation .-> Limitation

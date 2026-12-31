@@ -1,0 +1,2 @@
+PASS: Beta totals, matched-scope distance, allocation, capacity and explicit flags.
+All-order baseline=77598.98 km; allocated baseline=6503.17 km; optimized allocated=4396.98 km; reduction=32.39%

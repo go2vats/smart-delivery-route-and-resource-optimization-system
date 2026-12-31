@@ -1,0 +1,87 @@
+classDiagram
+  direction LR
+
+  class Order {
+    +String id
+    +String originHub
+    +String zone
+    +double weightKg
+    +String priority
+    +String vehicleType
+    +double baselineDistanceKm
+    +double delayMin
+    +String deliveryStatus
+  }
+
+  class Vehicle {
+    +String id
+    +String hub
+    +String type
+    +double capacityKg
+    +double costPerKm
+    +boolean available
+    +int maxWorkingMinutes
+  }
+
+  class DistanceMatrix {
+    +Map distancesByOriginAndDestination
+  }
+
+  class AllocationResult {
+    +Map assignmentsByVehicleId
+    +List unallocated
+  }
+
+  class UnallocatedOrder {
+    +String orderId
+    +String reason
+  }
+
+  class VehiclePlan {
+    +String vehicleId
+    +List zones
+    +double load
+    +double capacity
+    +List optimizedRoute
+    +double baselineKm
+    +double optimizedKm
+    +double costInr
+  }
+
+  class FlaggedOrder {
+    +String orderId
+    +String reason
+  }
+
+  class OptimizationResult {
+    +int orders
+    +int allocated
+    +int totalVehicles
+    +int vehiclesAvailable
+    +double baselineKm
+    +double allocatedBaselineKm
+    +double optimizedKm
+    +double reductionPercent
+    +double baselineCostInr
+    +double optimizedCostInr
+    +double averageDelayMin
+    +double allocatedAverageDelayMin
+    +double optimizedDelayMin
+    +double onTimeRate
+    +double allocatedOnTimeRate
+    +double optimizedOnTimeRate
+    +double allocationRate
+    +double utilization
+    +List warnings
+  }
+
+  AllocationResult "1" o-- "0..*" Order : assignments contain
+  AllocationResult "1" o-- "0..*" UnallocatedOrder : records
+  Vehicle "1" <-- "0..*" VehiclePlan : vehicleId
+  OptimizationResult "1" *-- "0..*" VehiclePlan : plans
+  OptimizationResult "1" *-- "0..*" FlaggedOrder : flagged
+  Order ..> DistanceMatrix : origin-to-zone lookup
+  Vehicle ..> DistanceMatrix : route distance lookup
+
+  note for DistanceMatrix "Loaded from CSV into nested maps; no database is used."
+  note for Vehicle "maxWorkingMinutes is loaded but is not currently an allocation constraint."

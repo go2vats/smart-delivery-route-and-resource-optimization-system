@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>smart-delivery-route-and-resource-optimization</title>
+  <style>
+    :root {
+      --navy: #111830;
+      --panel: #1a2447;
+      --line: #2b3761;
+      --orange: #ff8a28;
+      --cyan: #79b7ff;
+      --text: #f6f8ff;
+      --muted: #9fb0d1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--navy); color: var(--text); }
+    button, input, select { font: inherit; }
+    .shell { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { background: var(--panel); border-right: 1px solid var(--line); padding: 18px 20px; }
+    .collapse { width: 38px; height: 38px; border: 0; border-radius: 8px; background: #242e50; color: white; font-size: 22px; }
+    .brand { height: 64px; display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 700; }
+    .brand svg { width: 48px; height: 48px; }
+    .vehicle-list { margin-top: 18px; }
+    .vehicle { display: flex; align-items: center; gap: 16px; height: 66px; border-bottom: 1px solid #263359; color: #f3f5fb; }
+    .vehicle svg { width: 24px; flex: none; }
+    .main { min-width: 0; }
+    .top { min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 34px; border-bottom: 1px solid #263359; }
+    .top-title { font-size: 22px; font-weight: 700; }
+    .nav { display: flex; gap: 42px; }
+    .nav button { border: 0; background: none; color: var(--muted); padding: 25px 4px; cursor: pointer; }
+    .nav button.active { color: white; border-bottom: 3px solid var(--cyan); }
+    .page { max-height: calc(100vh - 84px); overflow: auto; }
+    .dashboard { padding: 0 20px 20px; }
+    .metrics { display: grid; grid-template-columns: repeat(6, minmax(125px, 1fr)); gap: 14px; margin: 20px 0; }
+    .metric { min-height: 116px; border-radius: 7px; background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 12px; }
+    .metric label { color: var(--orange); font-size: 17px; font-weight: 700; }
+    .metric b { font-size: 25px; margin-top: 11px; font-weight: 500; }
+    .metric small { color: var(--muted); margin-top: 5px; }
+    .map-tabs { height: 44px; background: #f7f9fc; color: #50607a; display: flex; align-items: center; padding: 0 28px; gap: 40px; }
+    .map-tabs span { cursor: pointer; }
+    .map-tabs .active { color: #111; font-weight: 700; }
+    .map { position: relative; min-height: 410px; overflow: hidden; background: #d9ecdd; }
+    .map:before { content: ""; position: absolute; inset: -20%; background: linear-gradient(32deg,transparent 44%,#b6d1dd 45%,#b6d1dd 48%,transparent 49%),linear-gradient(122deg,transparent 45%,#b7d7bd 46%,#b7d7bd 49%,transparent 50%),repeating-linear-gradient(18deg,#d8e8d5 0 38px,#eef1df 39px 44px); transform: rotate(-4deg); }
+    .city { position: absolute; left: 45%; bottom: 18px; font-size: 34px; color: #1c2a40; font-weight: 700; }
+    .depot { position: absolute; left: 64%; top: 42%; width: 16px; height: 16px; border-radius: 50%; background: #ff6040; box-shadow: 0 0 0 8px #ff604030; }
+    .route { position: absolute; left: 40%; top: 25%; width: 35%; height: 42%; border: 5px solid #ff4a3b; border-left: 0; border-bottom: 0; border-radius: 45%; transform: rotate(18deg); }
+    .route-marker { position: absolute; width: 36px; height: 36px; border-radius: 50% 50% 50% 0; background: #ef3737; border: 3px solid white; transform: rotate(-45deg); box-shadow: 0 4px 12px #0005; }
+    .route-marker:after { content: ""; position: absolute; width: 8px; height: 8px; border-radius: 50%; background: white; left: 11px; top: 11px; }
+    .m1 { left: 46%; top: 54%; } .m2 { left: 60%; top: 38%; } .m3 { left: 69%; top: 29%; } .m4 { left: 55%; top: 67%; }
+    .content-page { padding: 32px 38px; }
+    .card { background: var(--panel); border-radius: 8px; padding: 24px; margin-bottom: 18px; }
+    .card h2 { color: var(--orange); margin-top: 0; }
+    .order-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+    .order-card { background: #273453; border: 1px solid #344365; border-radius: 8px; padding: 18px; }
+    .order-card b { color: var(--orange); }
+    .form { max-width: 680px; }
+    .form label { display: block; margin: 18px 0 8px; color: #e7ecf8; }
+    .form input, .form select { width: 100%; height: 46px; border: 1px solid #53627f; border-radius: 8px; background: #263a64; color: white; padding: 0 14px; }
+    .form button { width: 100%; min-height: 50px; margin-top: 20px; border: 0; border-radius: 7px; background: var(--orange); color: white; font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td { border-bottom: 1px solid #303d63; padding: 12px; text-align: left; white-space: nowrap; }
+    .flag { color: #ffb16d; } .ok { color: #67d6a2; }
+    .error { margin: 20px; padding: 14px; background: #512d36; border-radius: 6px; }
+    @media (max-width: 1100px) { .metrics { grid-template-columns: repeat(3, 1fr); } .shell { grid-template-columns: 220px minmax(0,1fr); } }
+    @media (max-width: 700px) { .shell { display: block; } .sidebar { display: none; } .top { padding: 0 16px; min-height: 68px; } .nav { gap: 16px; } .nav button { padding: 20px 0; } .page { max-height: calc(100vh - 68px); } .metrics { grid-template-columns: repeat(2, 1fr); } .dashboard { padding: 0 10px 12px; } .map { min-height: 320px; } .content-page { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <button class="collapse" aria-label="Collapse vehicle panel">«</button>
+      <div class="brand">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M4 27h29l7-9h4v16H32l-5-7H12l-4 7H4z" stroke="#3875d6" stroke-width="3"/><circle cx="13" cy="34" r="4" fill="#3875d6"/><circle cx="34" cy="34" r="4" fill="#3875d6"/></svg>
+        Logistics
+      </div>
+      <div class="vehicle-list" id="vehicleList"></div>
+    </aside>
+    <main class="main">
+      <header class="top">
+        <div class="top-title" id="topTitle">Dashboard</div>
+        <nav class="nav" aria-label="Main navigation">
+          <button class="active" data-page="dashboard">Dashboard</button>
+          <button data-page="order">Order</button>
+          <button data-page="vehicles">Vehicles</button>
+        </nav>
+      </header>
+      <div class="page" id="page"><p class="error">Loading optimization results…</p></div>
+    </main>
+  </div>
+  <script>
+    let data = null;
+    function vehicleIcons(count) {
+      return Array.from({length: Math.min(count || 0, 12)}, (_, i) =>
+        `<div class="vehicle"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18V9H11l-4 5H3z"/><circle cx="9" cy="21" r="3"/><circle cx="21" cy="21" r="3"/></svg><span>Vehicle ${i + 1}</span></div>`
+      ).join("");
+    }
+    function metric(label, value, sub) {
+      return `<div class="metric"><label>${label}</label><b>${value}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
+    }
+    function dashboard() {
+      const cards = [
+        metric("Total Orders", data.orders),
+        metric("Pending Orders", data.orders - data.allocated),
+        metric("Total Vehicles", data.availableVehicles + data.maintenanceVehicles),
+        metric("Active Vehicles", data.availableVehicles),
+        metric("Route Distance", `${data.optimizedKm} km`),
+        metric("Cost Efficiency", `₹${data.optimizedCost}`)
+      ];
+      return `<div class="dashboard"><div class="metrics">${cards.join("")}</div>
+        <div class="map-tabs"><span class="active">Map</span><span>Satellite</span></div>
+        <div class="map" role="img" aria-label="Illustrative delivery route map">
+          <div class="route"></div><div class="depot"></div>
+          <span class="route-marker m1"></span><span class="route-marker m2"></span>
+          <span class="route-marker m3"></span><span class="route-marker m4"></span>
+          <div class="city">Mumbai</div>
+        </div></div>`;
+    }
+    function orders() {
+      const flagged = data.flagged.slice(0, 30).map(f =>
+        `<article class="order-card"><b>Order ${f.orderId}</b><p>Status: <span class="flag">Unallocated</span></p><p>Reason: ${f.reason}</p></article>`
+      ).join("");
+      return `<div class="content-page">
+        <section class="card form"><h2>Create New Order</h2>
+          <label for="orderName">Order Name</label><input id="orderName" value="order" disabled>
+          <label for="priority">Priority</label><select id="priority" disabled><option>Moderate</option><option>High</option><option>Low</option></select>
+          <label for="weight">Weight (Kg)</label><input id="weight" type="number" value="3" disabled>
+          <label>Delivery Location</label><div class="map" style="min-height:240px;border-radius:8px"><div class="depot" style="left:48%;top:42%"></div><div class="city" style="font-size:22px">Mumbai</div></div>
+          <button type="button" disabled title="Order creation is not exposed by the current API">Create Order (view only)</button>
+        </section>
+        <section class="card"><h2>Flagged / Unallocated Orders</h2><div class="order-grid">${flagged || "<p>No flagged orders.</p>"}</div></section>
+      </div>`;
+    }
+    function vehicles() {
+      const rows = data.plans.map(p =>
+        `<tr><td>${p.vehicle}</td><td>${p.load} / ${p.capacity} kg</td><td>${p.baselineKm} km</td><td>${p.optimizedKm} km</td><td class="ok">Optimized</td></tr>`
+      ).join("");
+      return `<div class="content-page">
+        <section class="card form"><h2>Vehicle Master</h2><label for="capacity">Vehicle Capacity</label><input id="capacity" type="number" value="10" disabled><button type="button" disabled title="Vehicle management is not exposed by the current API">Dataset is read-only</button></section>
+        <section class="card"><h2>Vehicle Route Comparison</h2><div class="table-wrap"><table class="table"><thead><tr><th>Vehicle</th><th>Load / Capacity</th><th>Baseline</th><th>Optimized</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+      </div>`;
+    }
+    function render(page) {
+      document.querySelectorAll(".nav button").forEach(button => button.classList.toggle("active", button.dataset.page === page));
+      document.getElementById("topTitle").textContent = page === "dashboard" ? "Dashboard" : page === "order" ? "Orders" : "Vehicles";
+      document.getElementById("page").innerHTML = page === "dashboard" ? dashboard() : page === "order" ? orders() : vehicles();
+    }
+    document.querySelectorAll(".nav button").forEach(button => button.addEventListener("click", () => render(button.dataset.page)));
+    fetch("/api/optimize")
+      .then(response => { if (!response.ok) throw new Error(`Optimization API returned HTTP ${response.status}`); return response.json(); })
+      .then(result => { data = result; document.getElementById("vehicleList").innerHTML = vehicleIcons(result.availableVehicles); render("dashboard"); })
+      .catch(error => { document.getElementById("page").innerHTML = `<p class="error">Could not load optimization results: ${error.message}</p>`; });
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+flowchart LR
+  Planner[Logistics Planner] --> UI[React/Vite Dashboard]
+  UI --> API[Java HTTP API]
+  API --> Loader[DataLoader]
+  Loader --> Validator[Validator]
+  Validator --> Allocator[Priority Queue AllocationService]
+  Allocator --> Router[Nearest-Neighbour RouteOptimizer]
+  Router --> KPI[KpiService]
+  KPI --> API
+  Beta[(Competitor Beta CSV exports)] --> Loader
+  Matrix[(12 x 12 Zone Distance Matrix)] --> Loader
+  API --> Docker[Docker Container]
+  Docker --> Cloud[Cloud Container Platform / Load Balancer]

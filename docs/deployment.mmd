@@ -1,0 +1,16 @@
+flowchart LR
+  Planner[Planner browser] -->|HTTP| HostPort[Host port 8080]
+  HostPort -->|Docker Compose 8080:8080| App
+
+  subgraph Container[Single Docker container]
+    App[Java 17 HTTP server]
+    Web[Bundled React/Vite dashboard assets]
+    Data[CSV files copied into image at /app/data]
+    App -->|serves| Web
+    App -->|reads on optimization request| Data
+  end
+
+  Build[Maven package] -. packages existing web assets .-> App
+
+  Note[No load balancer, database, object storage, or metrics service is configured.]
+  Note -.-> App

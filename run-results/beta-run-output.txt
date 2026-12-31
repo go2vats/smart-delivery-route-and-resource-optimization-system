@@ -1,0 +1,9 @@
+Source dataset: Competitor Beta
+Orders=1800, allocated=154, allocation=8.56%, flagged=1646, available vehicles=47
+Distance: full-order baseline=77598.98 km
+Distance comparison for allocated orders: baseline=6503.17 km, optimized=4396.98 km, improvement=32.39%
+Cost comparison for allocated orders: baseline=INR 67566.10, optimized=INR 47328.67, improvement=29.95%
+Delay: all-order baseline=8.76 min, allocated-order baseline=9.19 min, optimized estimate=6.22 min (proxy)
+On-time: all-order baseline=67.89%, allocated-order baseline=67.53%, optimized estimate=75.63% (proxy)
+Vehicle utilization=93.69%
+All 1646 flagged orders have reason: Insufficient Capacity.

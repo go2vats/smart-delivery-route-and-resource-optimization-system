@@ -1,0 +1,29 @@
+{
+  "source": "Competitor Beta",
+  "checkedAt": "2026-12-31T15:23:07+00:00",
+  "httpStatus": 200,
+  "orders": 1800,
+  "allocated": 154,
+  "flagged": 1646,
+  "allocationRate": 8.56,
+  "baselineKm": 77598.98,
+  "allocatedBaselineKm": 6503.17,
+  "optimizedKm": 4396.98,
+  "reductionPercent": 32.39,
+  "baselineCostInr": 67566.1,
+  "optimizedCostInr": 47328.67,
+  "baselineDelayAllOrders": 8.76,
+  "baselineDelayAllocatedOrders": 9.19,
+  "optimizedDelayEstimate": 6.22,
+  "baselineOnTimeAllOrders": 67.89,
+  "baselineOnTimeAllocatedOrders": 67.53,
+  "optimizedOnTimeEstimate": 75.63,
+  "utilization": 93.69,
+  "flaggedReasons": [
+    {
+      "reason": "Insufficient Capacity",
+      "count": 1646
+    }
+  ],
+  "evidence": "Live GET /api/optimize response summarized; full response contained in memory only."
+}

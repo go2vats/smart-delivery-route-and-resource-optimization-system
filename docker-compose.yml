@@ -1,0 +1,10 @@
+name: smart-delivery-route-and-resource-optimization
+
+services:
+  smart-delivery-route-and-resource-optimization:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Ddata.dir=/app/data -Dport=8080"
+    restart: unless-stopped
